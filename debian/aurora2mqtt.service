@@ -1,0 +1,52 @@
+[Unit]
+Description=Publish Aurora solar inverter data to MQTT
+Documentation=https://github.com/RedBlackThunder/aurora2mqtt
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+# The configuration is readable by root only; systemd passes a private copy.
+LoadCredential=config.toml:/etc/aurora2mqtt/config.toml
+ExecStartPre=/usr/bin/aurora2mqtt --config ${CREDENTIALS_DIRECTORY}/config.toml --check
+ExecStart=/usr/bin/aurora2mqtt --config ${CREDENTIALS_DIRECTORY}/config.toml
+Restart=on-failure
+RestartSec=10
+
+# Unprivileged throw-away user, with access to serial ports only.
+DynamicUser=yes
+SupplementaryGroups=dialout
+DevicePolicy=closed
+DeviceAllow=char-ttyS rw
+DeviceAllow=char-ttyAMA rw
+DeviceAllow=char-ttyUSB rw
+DeviceAllow=char-ttyACM rw
+
+CapabilityBoundingSet=
+AmbientCapabilities=
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectClock=yes
+ProtectControlGroups=yes
+ProtectHostname=yes
+ProtectKernelLogs=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+ProtectProc=invisible
+ProcSubset=pid
+PrivateTmp=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
+UMask=0077
+MemoryMax=64M
+TasksMax=16
+
+[Install]
+WantedBy=multi-user.target
