@@ -1,0 +1,45 @@
+# aurora2mqtt configuration. Check it with: aurora2mqtt --config <file> --check
+# Commented lines show the default or an example.
+
+[mqtt]
+host = "localhost"
+# port = 1883              # 8883 if [mqtt.tls] is present
+# client_id = "aurora2mqtt" # must be unique on the broker
+# topic_prefix = "aurora"
+# keep_alive_secs = 60
+
+# Authentication. Prefer password_file over password.
+# username = "aurora2mqtt"
+# password_file = "/run/credentials/aurora2mqtt.service/mqtt-password"
+# password = "change-me"
+
+# Uncomment to use TLS. Without ca_file the system certificate store is used.
+# [mqtt.tls]
+# ca_file = "/etc/aurora2mqtt/ca.pem"       # trust only this CA
+# cert_file = "/etc/aurora2mqtt/client.pem" # client certificate (PEM)
+# key_file = "/etc/aurora2mqtt/client.key"  # unencrypted PKCS#8 key (PEM)
+
+[poll]
+# interval_secs = 10         # pause between two polling rounds
+# response_timeout_ms = 300  # wait per request
+# attempts = 3               # tries per request
+
+[clock_sync]
+# WRITES TO THE INVERTER, using a command that is not part of the published
+# protocol document. Off unless you enable it.
+# enabled = false
+# max_drift_secs = 60
+# Offset of the inverter clock from UTC, without daylight saving time.
+# utc_offset_minutes = 60
+
+[homeassistant]
+# Publish MQTT discovery messages, so entities appear in Home Assistant.
+# discovery = false
+# discovery_prefix = "homeassistant"
+
+# One block per inverter. Several inverters may share one RS485 device.
+[[inverter]]
+name = "WR1"              # part of the topic: aurora/WR1/...
+device = "/dev/ttyUSB0"   # prefer /dev/serial/by-id/... for USB adapters
+address = 2               # RS485 address set on the inverter
+# baud_rate = 19200

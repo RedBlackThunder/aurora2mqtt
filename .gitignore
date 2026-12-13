@@ -1,0 +1,5 @@
+/target
+*.deb
+# Local configuration may contain credentials and serial numbers.
+/config.toml
+dist/

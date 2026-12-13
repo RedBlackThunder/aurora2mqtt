@@ -1,0 +1,24 @@
+# cargo-deny: advisories, licences and crate sources, checked in CI.
+
+[graph]
+targets = [
+    "x86_64-unknown-linux-musl",
+    "aarch64-unknown-linux-musl",
+    "arm-unknown-linux-musleabihf",
+]
+
+[advisories]
+yanked = "deny"
+
+[licenses]
+# All compatible with GPL-3.0, which "GPL-2.0-or-later" allows.
+allow = ["Apache-2.0", "MIT", "MPL-2.0", "Unicode-3.0"]
+private = { ignore = true }
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"

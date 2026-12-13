@@ -1,0 +1,63 @@
+[package]
+name = "aurora2mqtt"
+version = "0.1.0"
+edition = "2024"
+description = "Publish data of Power-One / ABB Aurora solar inverters to MQTT"
+repository = "https://github.com/RedBlackThunder/aurora2mqtt"
+license = "GPL-2.0-or-later"
+authors = ["Florian Frank"]
+readme = "README.md"
+keywords = ["mqtt", "solar", "inverter", "aurora", "rs485"]
+categories = ["command-line-utilities", "hardware-support"]
+publish = false
+
+[dependencies]
+anyhow = "1.0.105"
+clap = { version = "4.6.10", features = ["derive"] }
+crc = "3.4.0"
+env_logger = { version = "0.11.13", default-features = false }
+log = "0.4.35"
+native-tls = { version = "0.2.18", features = ["vendored"] }
+rumqttc = { version = "0.25.1", default-features = false, features = ["use-native-tls"] }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+serialport = { version = "4.10.1", default-features = false }
+signal-hook = "0.4.6"
+toml = "1.2.3"
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+unwrap_used = "warn"
+panic = "warn"
+
+[profile.release]
+codegen-units = 1
+lto = true
+strip = true
+overflow-checks = true
+
+[package.metadata.deb]
+maintainer = "Florian Frank <824287+RedBlackThunder@users.noreply.github.com>"
+copyright = "2026, Florian Frank <824287+RedBlackThunder@users.noreply.github.com>"
+extended-description = """\
+Polls Power-One / ABB Aurora solar inverters over RS485 or RS232 and publishes
+state, measurements and energy counters to an MQTT broker, optionally with
+Home Assistant MQTT discovery."""
+section = "utils"
+priority = "optional"
+# The binary is statically linked; only the CA store is needed for TLS.
+depends = "ca-certificates"
+assets = [
+    ["target/release/aurora2mqtt", "usr/bin/", "755"],
+    # Root only: may contain the MQTT password. systemd hands it to the service.
+    ["config.example.toml", "etc/aurora2mqtt/config.toml", "600"],
+    ["README.md", "usr/share/doc/aurora2mqtt/README.md", "644"],
+    ["config.example.toml", "usr/share/doc/aurora2mqtt/config.example.toml", "644"],
+]
+conf-files = ["/etc/aurora2mqtt/config.toml"]
+maintainer-scripts = "debian/"
+# Not enabled on install: the configuration has to be edited first.
+systemd-units = { unit-scripts = "debian/", enable = false, start = false }
